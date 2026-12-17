@@ -1,0 +1,61 @@
+@page "/payroll"
+@model CapstoneProject.Pages.PayrollModel
+@{
+    ViewData["Title"] = "Payroll";
+}
+
+<section class="dashboard-page">
+    <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Staff records</p>
+        <h1 class="display-6">@(Model.IsAdministrator ? "Teacher payroll" : "Your payroll")</h1>
+        @if (Model.Period is not null)
+        {
+            <p class="text-muted mb-0">Pay period: @Model.Period.StartDate – @Model.Period.EndDate</p>
+        }
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    else if (Model.Records.Count == 0)
+    {
+        <div class="alert alert-info" role="status">No payroll records are available for this pay period.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Teacher</th>
+                        @if (Model.IsAdministrator)
+                        {
+                            <th scope="col">Employee ID</th>
+                        }
+                        <th scope="col">Hours</th>
+                        <th scope="col">Net pay</th>
+                        <th scope="col">Payment date</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records)
+                    {
+                        <tr>
+                            <td>@record.TeacherName</td>
+                            @if (Model.IsAdministrator)
+                            {
+                                <td>@record.EmployeeId</td>
+                            }
+                            <td>@record.Hours.ToString("0.##")</td>
+                            <td>@Model.Period?.Currency @record.NetPay.ToString("N2")</td>
+                            <td>@record.PaymentDate</td>
+                            <td>@record.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,169 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 3px white, 0 0 0 3px #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+.navbar {
+  min-height: 0;
+  padding-bottom: 20px;
+  padding-top: 20px;
+}
+
+.navbar > .container {
+  align-items: center;
+  min-height: 0;
+}
+
+.banner-logo {
+  display: block;
+  height: auto;
+  max-height: 3rem;
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
+}
+
+/* css for the login*/
+.home-logo {
+    height: auto;
+    margin-bottom: 1.5rem;
+    max-width: 100%;
+    width: 32rem;
+    padding: 20px;
+}
+
+.login-image {
+    margin-top: 50px;
+    align-self: center;
+    margin-bottom: 20px;
+    max-width: 100%;
+    width: 300px;
+}
+
+.login-page {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 500px;
+  padding: 20px 20px;
+}
+
+.login-card {
+  max-width: 28rem;
+  width: 100%;
+}
+
+.demo-credentials {
+  font-size: 0.875rem;
+}
+
+/* css for the dashboard*/
+.dashboard-page {
+  margin: 0 auto;
+  max-width: 64rem;
+  padding: 2rem 0;
+}
+
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.dashboard-eyebrow {
+  color: #258cfb;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.dashboard-card {
+  border: 0;
+  height: 100%;
+}
+
+.dashboard-card-featured {
+  background: #edf5ff;
+}
+
+.dashboard-card-staff {
+  background: #edf8f1;
+}
+
+/* css for the home page*/
+body.home-body {
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+body.home-body::before {
+  background-image: url('https://jsdinc.com/wp-content/uploads/elementor/thumbs/DSC07632-qyhlbvh1wxs2t5y4p4vt6k1s5631qhjoh8shj3em3o.jpg');
+  background-position: center;
+  background-size: cover;
+  content: "";
+  filter: blur(8px);
+  inset: 0;
+  position: fixed;
+  transform: scale(1.03);
+  z-index: -1;
+}
+
+.btn-primary {
+    font-size: 1.25rem;
+    padding: 0.75rem 1.5rem;
+    width: 400px;
+    font-family: 'Yu Gothic'
+}
+
+.home-page {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 3rem auto;
+  max-width: 64rem;
+  min-height: 60vh;
+  padding: 2rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 1.5rem;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.2);
+}
+
+.home-welcome {
+    font-size: 40px;
+    margin-bottom: 1.5rem;
+    max-width: 1200px;
+    font-family: 'Yu Gothic';
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}

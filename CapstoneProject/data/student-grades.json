@@ -1,0 +1,50 @@
+{
+  "academicYear": "2026-2027",
+  "term": "Fall",
+  "records": [
+    {
+      "studentId": "STU-2000",
+      "studentName": "Taylor Example",
+      "parentid": "PAR-1000",
+      "teacherId": "TEA-1001",
+      "courseName": "Mathematics",
+      "term": "Fall 2026",
+      "grade": "A-",
+      "percentage": 91.5,
+      "lastUpdated": "2026-12-10"
+    },
+    {
+      "studentId": "STU-2001",
+      "studentName": "Bobby Example",
+      "parentid": "PAR-1001",
+      "teacherId": "TEA-1001",
+      "courseName": "Language Arts",
+      "term": "Fall 2026",
+      "grade": "B+",
+      "percentage": 88.0,
+      "lastUpdated": "2026-12-10"
+    },
+    {
+      "studentId": "STU-2002",
+      "studentName": "Jamie Example",
+      "parentid": "PAR-1002",
+      "teacherId": "TEA-1001",
+      "courseName": "Science",
+      "term": "Fall 2026",
+      "grade": "A",
+      "percentage": 94.2,
+      "lastUpdated": "2026-12-11"
+    },
+    {
+      "studentId": "STU-2003",
+      "studentName": "Steve Example",
+      "parentid": "PAR-1003",
+      "teacherId": "TEA-1001",
+      "courseName": "History",
+      "term": "Fall 2026",
+      "grade": "B",
+      "percentage": 85.7,
+      "lastUpdated": "2026-12-11"
+    }
+  ]
+}

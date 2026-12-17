@@ -1,0 +1,101 @@
+@page "/report-cards"
+@model CapstoneProject.Pages.ReportCardsModel
+@{
+    ViewData["Title"] = "Report cards";
+}
+
+<section class="dashboard-page">
+    <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Academic records</p>
+        <h1 class="display-6">Report cards</h1>
+        @if (User.IsInRole("teacher"))
+        {
+            <p class="text-muted">Upload and view report cards for your students.</p>
+        }   
+        @if (User.IsInRole("parent"))
+        {
+            <p class="text-muted">View report cards for your child.</p>
+        }
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+
+    @if (User.IsInRole("teacher") && Model.Students.Count > 0)
+    {
+        <section class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Upload a report card</h2>
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label asp-for="StudentId" class="form-label">Student</label>
+                            <select asp-for="StudentId" class="form-select" required>
+                                <option value="">Choose a student</option>
+                                @foreach (var student in Model.Students)
+                                {
+                                    <option value="@student.Id">@student.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Term" class="form-label">Term</label>
+                            <select asp-for="Term" class="form-select" required>
+                                <option value="">Choose a term</option>
+                                @foreach (var term in Model.Terms)
+                                {
+                                    <option value="@term">@term</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Image" class="form-label">Image (PNG or JPEG, max 10 MB)</label>
+                            <input asp-for="Image" class="form-control" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Upload image</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    }
+    else if (User.IsInRole("teacher") && string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-info" role="status">No student records are currently available.</div>
+    }
+
+    <section aria-labelledby="uploaded-report-cards-heading">
+        <h2 id="uploaded-report-cards-heading" class="h5 mb-3">Uploaded report cards</h2>
+        @if (Model.ReportCards.Count == 0)
+        {
+            <div class="alert alert-info" role="status">No report card images have been uploaded yet.</div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var reportCard in Model.ReportCards)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <article class="card h-100">
+                            <a asp-page="/ReportCards" asp-page-handler="Image" asp-route-id="@reportCard.Id" target="_blank" rel="noopener">
+                                <img src="/report-cards?handler=Image&amp;id=@reportCard.Id" class="card-img-top" alt="Report card for @reportCard.StudentName, @reportCard.Term" loading="lazy" style="max-height: 24rem; object-fit: contain; background: #f8f9fa;" />
+                            </a>
+                            <div class="card-body">
+                                <h3 class="h6 card-title">@reportCard.StudentName</h3>
+                                <p class="card-text mb-1">@reportCard.Term</p>
+                                <small class="text-muted">Uploaded @reportCard.UploadedAt.ToLocalTime().ToString("d")</small>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</section>

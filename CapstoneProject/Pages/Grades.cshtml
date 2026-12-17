@@ -1,0 +1,95 @@
+﻿@page
+@model CapstoneProject.Pages.gradesModel
+@{
+    ViewData["Title"] = "Student grades";
+}
+
+<section class="dashboard-page">
+    <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Academic records</p>
+        <h1 class="display-6">Student grades</h1>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage)) // message appears when there is an error retrieving grades
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage)) // message appears when a grade is successfully updated
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+    @if (string.IsNullOrWhiteSpace(Model.ErrorMessage) && Model.Grades.Count == 0) // message appears when there are no grades to display
+    {
+        <div class="alert alert-info" role="status">No grades are currently available.</div>
+    }
+    else if (Model.Grades.Count > 0) // display the grades table when there are grades to show
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Term</th>
+                        <th scope="col">Grade</th>
+                        <th scope="col">Percentage</th>
+                        <th scope="col">Last updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var editIndex = 0; }
+                    @foreach (var grade in Model.Grades)
+                    {
+                        var formId = $"grade-update-{editIndex++}";
+                        <tr>
+                            <td>
+                                @grade.StudentName
+                                @if (Model.CanEdit)
+                                {
+                                    <form id="@formId" method="post" asp-page-handler="Update">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="StudentId" value="@grade.StudentId" />
+                                        <input type="hidden" name="CourseName" value="@grade.CourseName" />
+                                        <input type="hidden" name="Term" value="@grade.Term" />
+                                    </form>
+                                }
+                            </td>
+                            <td>@grade.CourseName</td>
+                            <td>@grade.Term</td>
+                            <td>
+                                @if (Model.CanEdit)
+                                {
+                                    <input form="@formId" class="form-control" type="text" name="Grade" value="@grade.Grade" maxlength="20" required aria-label="Grade for @grade.StudentName in @grade.CourseName" />
+                                }
+                                else
+                                {
+                                    @grade.Grade
+                                }
+                            </td>
+                            <td>
+                                @if (Model.CanEdit)
+                                {
+                                    <div class="input-group">
+                                        <input form="@formId" class="form-control" type="number" name="Percentage" value="@grade.Percentage.ToString("0.##")" min="0" max="100" step="0.01" required aria-label="Percentage for @grade.StudentName in @grade.CourseName" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    @grade.Percentage.ToString("0.##")<text>%</text>
+                                }
+                            </td>
+                            <td>
+                                @grade.LastUpdated
+                                @if (Model.CanEdit)
+                                {
+                                    <button form="@formId" type="submit" class="btn btn-sm btn-outline-primary ms-2">Save</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,12 @@
+{
+  "Records": [
+    {
+      "Id": "6198a005-f850-4531-a959-3e073ad9ef2a",
+      "StudentId": "STU-2000",
+      "StudentName": "Taylor Example",
+      "Term": "Fall 2026",
+      "UploadedAt": "2026-12-16T16:12:45.804138+00:00",
+      "Extension": ".jpg"
+    }
+  ]
+}

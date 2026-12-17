@@ -1,0 +1,33 @@
+{
+  "payrollPeriod": {
+    "startDate": "2026-11-01",
+    "endDate": "2026-11-30",
+    "currency": "USD"
+  },
+  "records": [
+    {
+      "employeeId": "T-1001",
+      "teacherName": "Jordan Example",
+      "hours": 160,
+      "netPay": 4160.00,
+      "paymentDate": "2026-12-05",
+      "status": "Paid"
+    },
+    {
+      "employeeId": "T-1002",
+      "teacherName": "Casey Example",
+      "hours": 160,
+      "netPay": 4368.00,
+      "paymentDate": "2026-12-05",
+      "status": "Paid"
+    },
+    {
+      "employeeId": "T-1003",
+      "teacherName": "Morgan Example",
+      "hours": 152,
+      "netPay": 3952.00,
+      "paymentDate": "2026-12-05",
+      "status": "Pending"
+    }
+  ]
+}

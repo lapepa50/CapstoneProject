@@ -1,0 +1,25 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "salt": "DLfFQwC7S22JR4b+iu13xA==",
+      "passwordHash": "aK/ZoUe+4cGGVz9QTquGJl3EEoB+/i0Fwa3INpL23iQ=",
+      "role": "admin"
+    },
+    {
+      "username": "teacher",
+      "salt": "2DNgvd1k+BxtpPyAtjUEnA==",
+      "passwordHash": "Nnd0dj+pd5BAETbQGlDa8qcGX1r8hspIt2D6+pIukWM=",
+      "role": "teacher",
+      "employeeId": "T-1001",
+      "teacherId": "TEA-1001"
+    },
+    {
+      "username": "parent",
+      "salt": "HvqnEsNn0ztoCFO4siNVZA==",
+      "passwordHash": "FY3Zzn5OUFDS/Ey0ZjK/+hcExUHjcvsnwEPuv4DMx6c=",
+      "role": "parent",
+      "parentId": "PAR-1000"
+    }
+  ]
+}
