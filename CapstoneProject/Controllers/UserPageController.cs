@@ -16,7 +16,7 @@ namespace CapstoneProject.Controllers
 
         [HttpPost("/Logout")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Logout()
+        public async Task<IActionResult> Logout() // sign out the user if they are authenticated and redirect to the index page
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToPage("/Index");

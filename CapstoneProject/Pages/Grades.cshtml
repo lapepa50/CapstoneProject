@@ -40,7 +40,7 @@
                     @{ var editIndex = 0; }
                     @foreach (var grade in Model.Grades)
                     {
-                        var formId = $"grade-update-{editIndex++}";
+                        var formId = $"grade-update-{editIndex++}"; // unique form ID for each grade row to allow multiple forms on the same page
                         <tr>
                             <td>
                                 @grade.StudentName
@@ -57,7 +57,7 @@
                             <td>@grade.CourseName</td>
                             <td>@grade.Term</td>
                             <td>
-                                @if (Model.CanEdit)
+                                @if (Model.CanEdit) // display editable input fields for grade and percentage if the user has permission to edit
                                 {
                                     <input form="@formId" class="form-control" type="text" name="Grade" value="@grade.Grade" maxlength="20" required aria-label="Grade for @grade.StudentName in @grade.CourseName" />
                                 }

@@ -9,17 +9,17 @@ namespace CapstoneProject.Pages
     [Authorize(Roles = "teacher,parent")]
     public class gradesModel : PageModel
     {
-        private static readonly SemaphoreSlim GradeFileLock = new(1, 1);
-        private static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true };
-        private static readonly JsonSerializerOptions WriteOptions = new()
+        private static readonly SemaphoreSlim GradeFileLock = new(1, 1); // semaphore to ensure that only one thread can read/write the grades file at a time
+        private static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true }; // options for reading JSON with case-insensitive property names
+        private static readonly JsonSerializerOptions WriteOptions = new() // options for writing JSON with camelCase property names and indented formatting
         {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase, // use camelCase for property names in the JSON output
             WriteIndented = true
         };
-        private readonly IWebHostEnvironment _environment;
-        private readonly ILogger<gradesModel> _logger;
+        private readonly IWebHostEnvironment _environment; // reference to the web host environment to access the content root path
+        private readonly ILogger<gradesModel> _logger; // reference to the logger for logging errors and information
 
-        public gradesModel(IWebHostEnvironment environment, ILogger<gradesModel> logger)
+        public gradesModel(IWebHostEnvironment environment, ILogger<gradesModel> logger) // constructor that initializes the environment and logger fields
         {
             _environment = environment;
             _logger = logger;
@@ -40,25 +40,25 @@ namespace CapstoneProject.Pages
         [BindProperty]
         public decimal Percentage { get; set; }
 
-        public IReadOnlyList<StudentGrade> Grades { get; private set; } = Array.Empty<StudentGrade>();
-        public string? ErrorMessage { get; private set; }
-        public string? SuccessMessage { get; private set; }
-        public bool CanEdit => User.IsInRole("teacher");
+        public IReadOnlyList<StudentGrade> Grades { get; private set; } = Array.Empty<StudentGrade>(); // list of student grades to be displayed on the page
+        public string? ErrorMessage { get; private set; } // error message to be displayed on the page if there is an issue with loading or updating grades
+        public string? SuccessMessage { get; private set; } // success message to be displayed on the page if a grade is updated successfully
+        public bool CanEdit => User.IsInRole("teacher"); // property that indicates whether the current user has permission to edit grades (only teachers can edit)
 
         public async Task OnGetAsync()
         {
-            await LoadGradesAsync();
+            await LoadGradesAsync(); // load the grades from the JSON file when the page is accessed via a GET request
         }
 
         public async Task<IActionResult> OnPostUpdateAsync()
         {
-            if (!CanEdit)
+            if (!CanEdit) // check if the user has permission to edit grades; if not, return a 403 Forbidden status code
             {
                 return StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            var teacherId = User.FindFirst("teacherId")?.Value;
-            if (string.IsNullOrWhiteSpace(teacherId))
+            var teacherId = User.FindFirst("teacherId")?.Value; // get the teacher ID from the user's claims to ensure that the user is authorized to update grades for their own students
+            if (string.IsNullOrWhiteSpace(teacherId)) // if the teacher ID is not found in the user's claims, set an error message and reload the grades to display on the page
             {
                 ErrorMessage = "Your account is not linked to a teacher ID. Please contact an administrator.";
                 await LoadGradesAsync();
@@ -67,16 +67,16 @@ namespace CapstoneProject.Pages
 
             if (string.IsNullOrWhiteSpace(StudentId) || string.IsNullOrWhiteSpace(CourseName) ||
                 string.IsNullOrWhiteSpace(Term) || string.IsNullOrWhiteSpace(Grade) ||
-                Grade.Trim().Length > 20 || Grade.Any(char.IsControl) || Percentage is < 0 or > 100)
+                Grade.Trim().Length > 20 || Grade.Any(char.IsControl) || Percentage is < 0 or > 100) // validate the input values for updating a grade; if any of the values are invalid, set an error message and reload the grades to display on the page
             {
                 ErrorMessage = "Enter a valid grade and a percentage from 0 to 100.";
                 await LoadGradesAsync();
                 return Page();
             }
 
-            var gradesFile = Path.Combine(_environment.ContentRootPath, "data", "student-grades.json");
-            await GradeFileLock.WaitAsync();
-            try
+            var gradesFile = Path.Combine(_environment.ContentRootPath, "data", "student-grades.json"); // get the path to the JSON file that stores the student grades
+            await GradeFileLock.WaitAsync(); // acquire the semaphore to ensure that only one thread can read/write the grades file at a time
+            try // attempt to read the grades file, find the record to update, and write the updated grades back to the file
             {
                 var gradeData = await ReadGradeFileAsync(gradesFile);
                 var record = gradeData.Records!.FirstOrDefault(candidate =>
@@ -90,51 +90,51 @@ namespace CapstoneProject.Pages
                     return NotFound();
                 }
 
-                record.Grade = Grade.Trim();
-                record.Percentage = Percentage;
-                record.LastUpdated = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
-                await WriteGradeFileAsync(gradesFile, gradeData);
+                record.Grade = Grade.Trim(); // update the grade and percentage values for the record and set the last updated date to the current UTC date
+                record.Percentage = Percentage; // update the percentage value for the record
+                record.LastUpdated = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd"); // update the last updated date for the record to the current UTC date in "yyyy-MM-dd" format
+                await WriteGradeFileAsync(gradesFile, gradeData); // write the updated grades back to the JSON file
                 SuccessMessage = "Grade updated successfully.";
             }
-            catch (FileNotFoundException exception)
+            catch (FileNotFoundException exception) // if the grades file is not found, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file was not found at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (IOException exception)
+            catch (IOException exception) // if there is an I/O error while reading or writing the grades file, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file could not be updated at {GradesFile}.", gradesFile);
                 ErrorMessage = "The grade could not be saved. Please try again later.";
             }
-            catch (UnauthorizedAccessException exception)
+            catch (UnauthorizedAccessException exception) // if access to the grades file is denied, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "Access to the student grades file was denied at {GradesFile}.", gradesFile);
                 ErrorMessage = "The grade could not be saved. Please try again later.";
             }
-            catch (JsonException exception)
+            catch (JsonException exception) // if there is an error while parsing the JSON in the grades file, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file contains invalid JSON at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (InvalidDataException exception)
+            catch (InvalidDataException exception) // if the grades file contains invalid grade records, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file contains invalid grade records at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
             finally
             {
-                GradeFileLock.Release();
+                GradeFileLock.Release(); // release the semaphore to allow other threads to read/write the grades file
             }
 
-            await LoadGradesAsync();
+            await LoadGradesAsync(); // reload the grades to display on the page after updating a grade
             return Page();
         }
 
-        private async Task LoadGradesAsync()
+        private async Task LoadGradesAsync() // method to load the grades from the JSON file and filter them based on the user's role (parent or teacher)
         {
             var gradesFile = Path.Combine(_environment.ContentRootPath, "data", "student-grades.json");
 
-            try
+            try // attempt to read the grades file and filter the grades based on the user's role; if there is an error, log the error and set an error message to display on the page
             {
                 var gradeData = await ReadGradeFileAsync(gradesFile);
                 var grades = gradeData.Records!.Cast<StudentGrade>().ToList();
@@ -167,34 +167,34 @@ namespace CapstoneProject.Pages
 
                 Grades = grades;
             }
-            catch (FileNotFoundException exception)
+            catch (FileNotFoundException exception) // if the grades file is not found, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file was not found at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (IOException exception)
+            catch (IOException exception) // if there is an I/O error while reading or writing the grades file, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file could not be read at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (UnauthorizedAccessException exception)
+            catch (UnauthorizedAccessException exception) // if access to the grades file is denied, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "Access to the student grades file was denied at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (JsonException exception)
+            catch (JsonException exception) // if there is an error while parsing the JSON in the grades file, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file contains invalid JSON at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
-            catch (InvalidDataException exception)
+            catch (InvalidDataException exception) // if the grades file contains invalid grade records, log the error and set an error message to display on the page
             {
                 _logger.LogError(exception, "The student grades file contains invalid grade records at {GradesFile}.", gradesFile);
                 ErrorMessage = "Grades are temporarily unavailable. Please try again later.";
             }
         }
 
-        private static async Task<GradeFile> ReadGradeFileAsync(string gradesFile)
+        private static async Task<GradeFile> ReadGradeFileAsync(string gradesFile) // method to read the grades from the JSON file and validate the grade records; if the file is not found or contains invalid data, an exception is thrown
         {
             var json = await System.IO.File.ReadAllTextAsync(gradesFile);
             var gradeData = JsonSerializer.Deserialize<GradeFile>(json, ReadOptions);
@@ -211,16 +211,16 @@ namespace CapstoneProject.Pages
             return gradeData;
         }
 
-        private static async Task WriteGradeFileAsync(string gradesFile, GradeFile gradeData)
+        private static async Task WriteGradeFileAsync(string gradesFile, GradeFile gradeData) // method to write the updated grades to the JSON file; a temporary file is used to ensure that the original file is not corrupted if an error occurs during the write operation
         {
-            var temporaryFile = Path.Combine(Path.GetDirectoryName(gradesFile)!, $"{Guid.NewGuid():N}.tmp");
+            var temporaryFile = Path.Combine(Path.GetDirectoryName(gradesFile)!, $"{Guid.NewGuid():N}.tmp"); // create a temporary file in the same directory as the grades file to write the updated grades to
             try
             {
                 var json = JsonSerializer.Serialize(gradeData, WriteOptions);
                 await System.IO.File.WriteAllTextAsync(temporaryFile, json);
                 System.IO.File.Move(temporaryFile, gradesFile, overwrite: true);
             }
-            finally
+            finally // ensure that the temporary file is deleted if it exists, even if an exception occurs during the write operation
             {
                 if (System.IO.File.Exists(temporaryFile))
                 {
@@ -229,7 +229,7 @@ namespace CapstoneProject.Pages
             }
         }
 
-        private sealed class GradeFile
+        private sealed class GradeFile // class that represents the structure of the JSON file that stores the student grades; it contains properties for the academic year, term, and a list of student grade records
         {
             public GradeFile()
             {
@@ -240,7 +240,7 @@ namespace CapstoneProject.Pages
             public List<StudentGrade?>? Records { get; set; }
         }
 
-        public sealed class StudentGrade
+        public sealed class StudentGrade // class that represents a single student grade record; it contains properties for the student ID, student name, parent ID, teacher ID, course name, term, grade, percentage, and last updated date
         {
             public string? StudentId { get; set; }
             public string? StudentName { get; set; }

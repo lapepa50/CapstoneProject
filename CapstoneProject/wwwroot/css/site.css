@@ -102,6 +102,16 @@ html {
   height: 100%;
 }
 
+.dashboard-card-image {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  max-height: 10rem;
+  max-width: 100%;
+  object-fit: contain;
+  width: 10rem;
+}
+
 .dashboard-card-featured {
   background: #edf5ff;
 }
@@ -116,7 +126,7 @@ body.home-body {
   min-height: 100vh;
 }
 
-body.home-body::before {
+body.home-body::before { 
   background-image: url('https://jsdinc.com/wp-content/uploads/elementor/thumbs/DSC07632-qyhlbvh1wxs2t5y4p4vt6k1s5631qhjoh8shj3em3o.jpg');
   background-position: center;
   background-size: cover;
