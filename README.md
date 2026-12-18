@@ -19,3 +19,5 @@ This is my demo solution to overly-complicated administration software that is u
 <img width="1072" height="415" alt="{B7940E47-7102-4EC3-AE98-7F6DB4F8F58A}" src="https://github.com/user-attachments/assets/68f335ed-5efc-47f7-af67-bdd55ce9153c" />
 <img width="1061" height="1109" alt="{7A5B1987-4F1E-45A0-A8E5-FF5AABDCFB2D}" src="https://github.com/user-attachments/assets/61620c2c-50e4-4e42-8e77-e31a9989ac99" />
 
+## Additional features
+The logout prompt may be disabled by enabling ```"DisableLogoutConfirm"``` to ```true``` within appsettings.json
