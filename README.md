@@ -8,7 +8,7 @@ This is my demo solution to overly-complicated administration software that is u
 1. Download the project ZIP file from the releases page and unzip it 
 2. Ensure that Visual Studio is installed along with any necessary libraries needed to run ASP.net
 3. Open Command Prompt and CD to the directory of the project
-4. Run the command ```dotnet run```
+4. Run the command ```dotnet build```, followed by ```dotnet run```
 5. Open http://localhost:5041 on your web browser
 6. Have fun administering!!
 
